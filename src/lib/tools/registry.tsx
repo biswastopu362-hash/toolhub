@@ -492,6 +492,7 @@ export const tools: Tool[] = [
     keywords: ['prayer', 'salah', 'namaz', 'islamic', 'adhan', 'fajr', 'maghrib', 'hijri', 'muslim', 'times'],
     featured: true,
     version: '1.0.0',
+    network: 'partial' as const, /* P9-W8: cached timings + local calc offline */
     Component: PrayerTimesApp,
   },
   {
@@ -519,6 +520,7 @@ export const tools: Tool[] = [
     keywords: ['translate', 'translator', 'language', 'bengali', 'english', 'arabic', 'hindi', 'interpret', 'meaning'],
     featured: true,
     version: '1.0.0',
+    network: 'required' as const, /* P9-W8: live LLM translation */
     Component: TranslatorApp,
   },
   {
@@ -532,6 +534,7 @@ export const tools: Tool[] = [
     glow: '#f97316',
     keywords: ['tts', 'text to speech', 'speech', 'voice', 'audio', 'read aloud', 'narrate', 'speak'],
     version: '1.0.0',
+    network: 'required' as const, /* P9-W8: server-side speech synthesis */
     Component: TtsStudioApp,
   },
   {
@@ -545,6 +548,7 @@ export const tools: Tool[] = [
     glow: '#14b8a6',
     keywords: ['speech to text', 'voice notes', 'dictation', 'transcribe', 'microphone', 'asr', 'stt'],
     version: '1.0.0',
+    network: 'required' as const, /* P9-W8: server-side recognition */
     Component: SpeechToTextApp,
   },
   {
@@ -585,6 +589,7 @@ export const tools: Tool[] = [
     keywords: ['ai', 'chat', 'assistant', 'gpt', 'writer', 'translate', 'summarize', 'bot', 'persona', 'streaming'],
     featured: true,
     version: '2.0.0',
+    network: 'required' as const, /* P9-W8: live LLM chat */
     Component: AiChatApp,
   },
   {
@@ -992,6 +997,7 @@ export const tools: Tool[] = [
     keywords: ['weather', 'forecast', 'temperature', 'rain', 'city', 'climate', 'hourly', 'humidity', 'uv', 'sunrise', 'wind'],
     featured: true,
     version: '2.0.0',
+    network: 'partial' as const, /* P9-W8: cached last forecast offline */
     Component: WeatherTool,
   },
   {
@@ -1036,6 +1042,7 @@ export const tools: Tool[] = [
     glow: '#22c55e',
     keywords: ['currency', 'money', 'exchange', 'usd', 'eur', 'forex', 'rate', 'offline', 'bdt', 'convert'],
     version: '2.0.0',
+    network: 'partial' as const, /* P9-W8: offline snapshot rates by design */
     Component: CurrencyTool,
   },
   {
@@ -1383,6 +1390,7 @@ export const tools: Tool[] = [
     keywords: ['ai writer', 'copywriting', 'email', 'caption', 'post', 'summary', 'blog', 'draft', 'tone', 'write'],
     featured: true,
     version: '1.0.0',
+    network: 'required' as const, /* P9-W8: live LLM drafting */
     Component: AiWriterApp,
   },
   {

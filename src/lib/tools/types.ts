@@ -61,4 +61,12 @@ export interface Tool {
   external?: boolean
   /** absolute URL of a linked platform (only when external) */
   url?: string
+  /**
+   * P9-W8 offline contract. Defaults to 'local' (fully functional offline —
+   * the 90-app catalog norm). 'required' apps get a full offline gate in
+   * the app window when the device is offline; 'partial' apps render with
+   * a slim notice and degrade to cached data. Linked platforms
+   * (`external: true`) are always 'required'.
+   */
+  network?: 'required' | 'partial' | 'local'
 }

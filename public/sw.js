@@ -1,7 +1,7 @@
 /* ToolHub Service Worker — offline-first app shell */
-/* v2.1: cache v4 — adds navigation preload (parallel start of the network
- * request while the SW boots, shaving cold-start latency on mobile) */
-const CACHE_NAME = 'toolhub-v4'
+/* v2.2 (P9-W8): cache v5 — offline resilience wave; clients register with
+ * updateViaCache:none so update checks always see the newest worker bytes */
+const CACHE_NAME = 'toolhub-v5'
 
 /* Precache the app shell; every tool runs fully client-side */
 const PRECACHE = [

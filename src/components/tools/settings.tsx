@@ -1,7 +1,9 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import {
   Check,
+  CloudDownload,
   Info,
   Languages,
   LayoutGrid,
@@ -11,6 +13,7 @@ import {
   MoreVertical,
   RotateCcw,
   Share,
+  ShieldCheck,
   Sparkles,
   Store,
   Sun,
@@ -43,6 +46,7 @@ import { InstallAppButton } from '@/components/pwa/install-app-button'
 import { AppLockCard } from '@/components/os/app-lock-card'
 import { AccountCard } from '@/components/os/account-card'
 import { WidgetsCard } from '@/components/os/widgets-card'
+import { checkForSwUpdate, getSwInfo, type SwInfo } from '@/components/pwa/register-sw'
 import { useLang } from '@/hooks/use-lang'
 import type { TKey } from '@/lib/i18n'
 import { tools } from '@/lib/tools/registry'
@@ -101,6 +105,36 @@ export default function SettingsTool() {
   const setDensity = useAppStore((s) => s.setDensity)
   const customAccent = useAppStore((s) => s.customAccent)
   const setCustomAccent = useAppStore((s) => s.setCustomAccent)
+
+  /* P9-W8: Software update — live service-worker info + manual update check. */
+  const [swInfo, setSwInfo] = useState<SwInfo | null>(null)
+  const [swState, setSwState] = useState<'idle' | 'checking' | 'current' | 'updated'>('idle')
+  useEffect(() => {
+    let alive = true
+    void getSwInfo().then((info) => {
+      if (alive) setSwInfo(info)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+  const checkForUpdates = async () => {
+    if (swState === 'checking') return
+    setSwState('checking')
+    const result = await checkForSwUpdate()
+    if (result === 'updated') {
+      setSwState('updated')
+      toast({ title: 'ToolHub updated', description: 'Restarting to apply the latest version…' })
+      /* the armed controllerchange reload fires on its own */
+    } else if (result === 'current') {
+      setSwState('current')
+      toast({ title: 'You’re up to date', description: `ToolHub v${APP_VERSION} is the latest version.` })
+      setTimeout(() => setSwState('idle'), 4000)
+    } else {
+      setSwState('idle')
+      toast({ title: 'Updates unavailable', description: 'This browser does not support service workers.' })
+    }
+  }
 
   const clearFavorites = () => {
     if (favorites.length === 0) return
@@ -551,6 +585,37 @@ export default function SettingsTool() {
           aria-label={t('clearFavorites')}
         >
           <Trash2 className="size-4" /> {t('clearFavorites')}
+        </Button>
+      </Card>
+
+      {/* ---------------- P9-W8: Software update ---------------- */}
+      <Card className="gap-4 p-4">
+        <div className="flex items-center gap-3">
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white shadow">
+            <CloudDownload className="size-7" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold">Software update</h3>
+            <p className="text-sm text-muted-foreground">ToolHub v{APP_VERSION} · {swInfo?.cache ?? 'offline cache pending'}</p>
+          </div>
+        </div>
+        <Separator />
+        <div className="space-y-1.5 text-sm">
+          <p className="flex items-start gap-2 text-muted-foreground">
+            <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            Updates arrive through the platform’s service worker — the check re-fetches the
+            worker, installs it in the background and restarts the app when ready.
+          </p>
+        </div>
+        <Button
+          variant="outline"
+          className="h-11 gap-2"
+          disabled={swState === 'checking'}
+          onClick={() => void checkForUpdates()}
+          aria-live="polite"
+        >
+          <CloudDownload className={cn('size-4', swState === 'checking' && 'animate-pulse')} aria-hidden="true" />
+          {swState === 'checking' ? 'Checking…' : swState === 'updated' ? 'Restarting…' : 'Check for updates'}
         </Button>
       </Card>
 

@@ -40,6 +40,9 @@ import { toast, useToast } from '@/hooks/use-toast'
 import { ControlCenter } from '@/components/control-center'
 import { InstallBanner } from '@/components/pwa/install-banner'
 import { LockGate } from '@/components/os/lock-gate'
+import { OfflineAppScreen, OfflineStrip } from '@/components/os/offline-gate'
+import { OfflineBanner } from '@/components/os/offline-banner'
+import { useOnline } from '@/lib/offline'
 import Onboarding from '@/components/os/onboarding'
 import { LaunchCelebration } from '@/components/os/launch-celebration'
 import { AutoSync } from '@/components/os/auto-sync'
@@ -610,6 +613,9 @@ function HomeScreen({
   /* v2.1 App Lock: folder gate — id of the user folder awaiting its PIN */
   const [lockFolderId, setLockFolderId] = useState<string | null>(null)
   const [installHint, setInstallHint] = useState(false)
+  /* P9-W8: offline pill pushes the grid down like the install banner does; while
+   * it is visible the install banner suppresses so the two never collide. */
+  const [offlineHint, setOfflineHint] = useState(false)
   const { t: osT } = useLang()
   const iconShape = useAppStore((s) => s.iconShape)
   const density = useAppStore((s) => s.density)
@@ -751,8 +757,11 @@ function HomeScreen({
         onOpenNotifications={onOpenNotifications}
       />
 
-      {/* One-tap PWA install (hidden while rearranging icons) */}
-      <InstallBanner suppressed={editing} onVisibleChange={setInstallHint} />
+      {/* P9-W8: offline explanation + retry pill (status bar keeps the glyph) */}
+      <OfflineBanner suppressed={editing} onVisibleChange={setOfflineHint} />
+
+      {/* One-tap PWA install (hidden while rearranging icons or offline pill is up) */}
+      <InstallBanner suppressed={editing || offlineHint} onVisibleChange={setInstallHint} />
 
       {/* Pages (horizontal scroll-snap) — D79 shape/density CSS vars.
           overscroll-x-contain keeps horizontal swipes from chaining into
@@ -788,7 +797,7 @@ function HomeScreen({
             {/* banner clears + D72 widgets + grid share one padding wrapper */}
             <div
               className={`transition-[padding] duration-300 ease-out ${
-                installHint ? 'pt-16' : 'pt-2'
+                offlineHint ? 'pt-14' : installHint ? 'pt-16' : 'pt-2'
               }`}
             >
               {page === 0 && <WidgetStrip onOpenApp={onOpenApp} onLight={onLight} />}
@@ -1417,7 +1426,9 @@ function StatusBar({
   onOpenNotifications: () => void
 }) {
   const [time, setTime] = useState<string | null>(null)
-  const [online, setOnline] = useState(() => (typeof window !== 'undefined' ? navigator.onLine : true))
+  /* P9-W8: shared hydration-safe connectivity store (was a local
+   * navigator.onLine read that mismatched SSR when booting offline). */
+  const online = useOnline()
   const [battery, setBattery] = useState<{ level: number; charging: boolean } | null>(null)
   const [notifDot, setNotifDot] = useState(false)
   const { t } = useLang()
@@ -1453,17 +1464,6 @@ function StatusBar({
     update()
     const id = setInterval(update, 15_000)
     return () => clearInterval(id)
-  }, [])
-
-  useEffect(() => {
-    const goOnline = () => setOnline(true)
-    const goOffline = () => setOnline(false)
-    window.addEventListener('online', goOnline)
-    window.addEventListener('offline', goOffline)
-    return () => {
-      window.removeEventListener('online', goOnline)
-      window.removeEventListener('offline', goOffline)
-    }
   }, [])
 
   useEffect(() => {
@@ -1513,8 +1513,8 @@ function StatusBar({
 
       <div className="flex items-center gap-4">
         {!online && (
-          <span className="flex items-center gap-1" title="Offline">
-            <WifiOff className="h-4 w-4" aria-label="Offline" />
+          <span className="flex items-center gap-1" title={t('statusOffline')}>
+            <WifiOff className="h-4 w-4" aria-label={t('statusOffline')} />
           </span>
         )}
         {battery && (
@@ -2329,6 +2329,23 @@ function AppWindow({ app, onHome, originRect }: { app: Tool; onHome: () => void;
   const isFav = favorites.includes(app.id)
   const { t: awT } = useLang()
 
+  /* P9-W8: offline contract — required apps are gated behind a graceful
+   * offline screen (their live backends cannot render anything useful);
+   * partial apps render with a slim notice; local apps just work. The
+   * override lets a successful Retry re-mount the app even before the
+   * browser's own `online` event lands. */
+  const online = useOnline()
+  const [netOverride, setNetOverride] = useState(false)
+  /* Clear the retry override when genuine connectivity returns —
+   * render-time adjustment, so a fresh offline spell gates again. */
+  const [prevOnline, setPrevOnline] = useState(online)
+  if (prevOnline !== online) {
+    setPrevOnline(online)
+    if (online) setNetOverride(false)
+  }
+  const netNeed = app.external ? ('required' as const) : (app.network ?? ('local' as const))
+  const gatedOffline = !online && !netOverride && netNeed === 'required'
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onHome()
@@ -2433,18 +2450,25 @@ function AppWindow({ app, onHome, originRect }: { app: Tool; onHome: () => void;
         </Button>
       </header>
 
-      {/* App body — D87: per-app crash isolation */}
+      {/* App body — D87: per-app crash isolation · P9-W8: offline gate */}
       <div className="flex-1 overflow-y-auto overscroll-contain">
         <AppErrorBoundary appName={app.name} appId={app.id} onHome={onHome}>
-          {app.external ? (
-            /* linked platforms run edge-to-edge, like a native app screen */
-            <div className="h-full">
-              <app.Component />
-            </div>
+          {gatedOffline ? (
+            <OfflineAppScreen app={app} onHome={onHome} onRecovered={() => setNetOverride(true)} />
           ) : (
-            <div className="mx-auto w-full max-w-4xl px-4 pb-28 pt-5 sm:px-6">
-              <app.Component />
-            </div>
+            <>
+              {!online && netNeed === 'partial' && <OfflineStrip />}
+              {app.external ? (
+                /* linked platforms run edge-to-edge, like a native app screen */
+                <div className="h-full">
+                  <app.Component />
+                </div>
+              ) : (
+                <div className="mx-auto w-full max-w-4xl px-4 pb-28 pt-5 sm:px-6">
+                  <app.Component />
+                </div>
+              )}
+            </>
           )}
         </AppErrorBoundary>
       </div>

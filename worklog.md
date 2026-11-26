@@ -2731,3 +2731,29 @@ Gates:
 Stage Summary:
 - P9-W7 closed: storage layer is now auditable end-to-end — migration matrix green against the real boot code, corruption has a lossless recovery path, and every data domain provably escapes neither the audit nor the backup file
 - Next: P9-W8 — offline resilience (graceful offline states, retry banners, SW update flow re-test, airplane-mode drill)
+
+Task ID: P9-W8
+Date: Phase 9 · Wave 8 — v2.3 "Fortify"
+Task: Phase 9 Wave 8 — Offline resilience (graceful offline states, retry banners, SW update flow re-test, airplane-mode drill)
+
+Work Log:
+- Network contract: new optional Tool.network field ('required' | 'partial' | 'local', default local) — required = ai-chat, ai-writer, translator, tts-studio, speech-to-text (+ every linked platform via external flag); partial = weather (cached last forecast), prayer-times (cached timings + local calc), currency (snapshot rates by design); the other 80+ apps stay fully local by architecture
+- Core engine src/lib/offline.ts: useOnline() built on useSyncExternalStore (server snapshot=true, client snapshot=navigator.onLine — hydration-safe by design) + probeConnectivity() — a real HEAD round-trip to this origin (SW ignores non-GET so it always hits the network, 4s abort timeout, 405 counts as reachable) because navigator.onLine reports an interface, not reachability
+- OfflineAppScreen: premium full-window gate for required apps (app icon tile + amber WifiOff badge, interpolated app-name copy, privacy footnote) replacing the body entirely so no failing fetch ever surfaces; Retry = real probe → success re-mounts the app fresh (vibrate + netOverride cleared when genuine online returns via render-time adjustment), failure = "Still offline" toast; Back home secondary
+- OfflineStrip: slim non-blocking amber notice for partial apps — content keeps rendering (cached rates/forecast/timings) with "live data paused" messaging
+- OfflineBanner (home): slim floating pill under the status bar (InstallBanner contract: suppresses the install banner, pushes the grid down pt-14, suppressed in edit mode) with real-probe Retry + dismiss-until-next-offline-spell; single back-online toast funnel fires even when home is covered by an open window
+- StatusBar: WifiOff glyph tooltip/aria now i18n'd (statusOffline key)
+- SW update flow (register-sw.tsx rewrite): registers with updateViaCache:'none' so update checks always see newest worker bytes; armUpdateReload() reloads ONCE when a NEW worker takes control of an already-controlled page (first-visit clients.claim never reloads; 15s sessionStorage loop guard); checkForSwUpdate() = reg.update() + 8s updatefound poll; getSwInfo() exposes registration + newest toolhub-* cache name
+- Settings → new "Software update" card: live version + offline-cache readout, Check-for-updates button (checking → restarting states, toasts for up-to-date/updated/unsupported) — the user-visible face of the SW lifecycle
+- sw.js cache bumped to toolhub-v5 (P9-W8 refresh)
+- i18n: 16 new chrome keys ×4 locales (banner, gate, strip, retry, still-offline, back-online, privacy note, status glyph)
+- BUG FOUND & FIXED (drill payoff): offline-boot hydration mismatch — StatusBar (and any navigator.onLine read during hydration) diverged from SSR whenever a session booted in airplane mode; Next dev overlay flagged 2 recoverable issues. Root fix: useOnline() → useSyncExternalStore + StatusBar migrated onto the shared hook; fresh offline boot now 0-issue (verified via dev-overlay badge absence + errors log)
+- Gates re-run after every fix: tsc clean, lint clean (render-time-adjustment pattern used instead of setState-in-effect for the two reset paths)
+
+Gates:
+- bunx tsc --noEmit clean · bun run lint clean
+- E2E agent-browser: SW 'current' path toast verified; REAL update drill — sw.js byte-diff → check → updatefound → skipWaiting → controllerchange → exactly one auto-reload (loop-guard ts) → new worker controller-active, cache intact; airplane drill — offline boot clean (0 hydration issues), required apps gated (ai-chat/tts-studio/translator at 360/390/1280), retry-fail "Still offline" toast, retry-success gate-clear + fresh app mount, partial apps (weather/prayer-times) strip + cached content, local Notes fully functional offline, home banner with retry/dismiss + grid push, back-online toast on recovery; 0px overflow 360/390/1280; screenshots captured (gate + banner)
+
+Stage Summary:
+- P9-W8 closed: every app now has an explicit offline contract (gate / degrade-with-notice / just-works), retry banners probe the real network instead of trusting navigator.onLine, the SW update flow is user-visible in Settings and re-tested through a genuine byte-diff update, and the airplane-mode drill caught + fixed a pre-existing offline-boot hydration bug
+- Next: P9-W9 — performance budgets (startup/interaction budgets per app, blur-budget respect on phones, fix all regressions)

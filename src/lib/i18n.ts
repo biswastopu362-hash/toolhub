@@ -438,6 +438,25 @@ const en = {
   noteWrite: 'Write',
   notePreview: 'Preview',
   notePreviewEmpty: 'Nothing to preview yet — switch to Write and start typing.',
+
+  /* ---------- Offline resilience (v2.3 W8) ---------- */
+  statusOffline: 'Offline',
+  offlineBanner: 'No connection',
+  offlineBannerShort: 'apps that need internet are paused',
+  offlineBannerDesc: 'Apps that need internet are paused. Your data stays on this device.',
+  offlineDismiss: 'Dismiss offline notice',
+  offlineRetry: 'Retry',
+  offlineRetryChecking: 'Checking…',
+  offlineStillDown: 'Still offline',
+  offlineStillDownDesc: 'No internet connection found. Try again when you have signal.',
+  backOnline: 'Back online',
+  backOnlineDesc: 'Everything is reachable again.',
+  offlineScreenTitle: 'You’re offline',
+  offlineScreenDesc:
+    '{name} needs an internet connection. Everything else on your device keeps working — and nothing ever leaves it.',
+  offlineGoHome: 'Back home',
+  offlineStrip: 'Offline — live data paused. Saved info stays on this device.',
+  offlinePrivacyNote: 'Your data never leaves this device — offline or online.',
 } as const
 
 export type TKey = keyof typeof en
@@ -865,6 +884,25 @@ const bn: Record<TKey, string> = {
   noteWrite: 'লেখা',
   notePreview: 'প্রিভিউ',
   notePreviewEmpty: 'প্রিভিউ করার মতো কিছু নেই — লেখায় ফিরে গিয়ে টাইপ শুরু করুন।',
+
+  /* ---------- Offline resilience (v2.3 W8) ---------- */
+  statusOffline: 'অফলাইন',
+  offlineBanner: 'সংযোগ নেই',
+  offlineBannerShort: 'ইন্টারনেট দরকার এমন অ্যাপগুলো থেমে আছে',
+  offlineBannerDesc: 'ইন্টারনেট দরকার এমন অ্যাপগুলো থেমে আছে। আপনার ডেটা এই ডিভাইসেই থাকে।',
+  offlineDismiss: 'অফলাইন নোটিশ বন্ধ করুন',
+  offlineRetry: 'আবার চেষ্টা',
+  offlineRetryChecking: 'পরীক্ষা চলছে…',
+  offlineStillDown: 'এখনও অফলাইন',
+  offlineStillDownDesc: 'ইন্টারনেট সংযোগ পাওয়া যায়নি। সিগন্যাল পেলে আবার চেষ্টা করুন।',
+  backOnline: 'আবার অনলাইনে',
+  backOnlineDesc: 'সব কিছু আবার ব্যবহারযোগ্য।',
+  offlineScreenTitle: 'আপনি এখন অফলাইনে',
+  offlineScreenDesc:
+    '{name}-এর জন্য ইন্টারনেট সংযোগ দরকার। ডিভাইসের বাকি সব কিছু কাজ করছে — এবং কিছুই বাইরে যায় না।',
+  offlineGoHome: 'হোমে ফিরুন',
+  offlineStrip: 'অফলাইন — লাইভ ডেটা থেমে আছে। সংরক্ষিত তথ্য এই ডিভাইসেই থাকে।',
+  offlinePrivacyNote: 'আপনার ডেটা কখনও এই ডিভাইস ছেড়ে যায় না — অফলাইন হোক বা অনলাইন।',
 }
 
 const hi: Record<TKey, string> = {
@@ -1278,6 +1316,25 @@ const hi: Record<TKey, string> = {
   noteWrite: 'लिखें',
   notePreview: 'प्रीव्यू',
   notePreviewEmpty: 'प्रीव्यू के लिए कुछ नहीं — लिखें पर जाकर टाइप शुरू करें।',
+
+  /* ---------- Offline resilience (v2.3 W8) ---------- */
+  statusOffline: 'ऑफ़लाइन',
+  offlineBanner: 'कोई कनेक्शन नहीं',
+  offlineBannerShort: 'इंटरनेट वाले ऐप अभी रुके हैं',
+  offlineBannerDesc: 'इंटरनेट चाहने वाले ऐप अभी रुके हैं। आपका डेटा इसी डिवाइस पर रहता है।',
+  offlineDismiss: 'ऑफ़लाइन सूचना हटाएँ',
+  offlineRetry: 'फिर से कोशिश',
+  offlineRetryChecking: 'जाँच हो रही है…',
+  offlineStillDown: 'अभी भी ऑफ़लाइन',
+  offlineStillDownDesc: 'इंटरनेट कनेक्शन नहीं मिला। सिग्नल आने पर फिर कोशिश करें।',
+  backOnline: 'फिर ऑनलाइन',
+  backOnlineDesc: 'सब कुछ फिर से उपलब्ध है।',
+  offlineScreenTitle: 'आप ऑफ़लाइन हैं',
+  offlineScreenDesc:
+    '{name} को इंटरनेट कनेक्शन चाहिए। आपके डिवाइस का बाकी सब कुछ काम कर रहा है — और कुछ भी बाहर नहीं जाता।',
+  offlineGoHome: 'होम पर वापस',
+  offlineStrip: 'ऑफ़लाइन — लाइव डेटा रुका है। सेव की गई जानकारी इसी डिवाइस पर रहती है।',
+  offlinePrivacyNote: 'आपका डेटा कभी इस डिवाइस से बाहर नहीं जाता — ऑफ़लाइन हों या ऑनलाइन।',
 }
 
 const es: Record<TKey, string> = {
@@ -1691,6 +1748,25 @@ const es: Record<TKey, string> = {
   noteWrite: 'Escribir',
   notePreview: 'Vista previa',
   notePreviewEmpty: 'Nada que previsualizar — cambia a Escribir y empieza a escribir.',
+
+  /* ---------- Offline resilience (v2.3 W8) ---------- */
+  statusOffline: 'Sin conexión',
+  offlineBanner: 'Sin conexión',
+  offlineBannerShort: 'las apps que necesitan internet están en pausa',
+  offlineBannerDesc: 'Las apps que necesitan internet están en pausa. Tus datos se quedan en este dispositivo.',
+  offlineDismiss: 'Descartar aviso de conexión',
+  offlineRetry: 'Reintentar',
+  offlineRetryChecking: 'Comprobando…',
+  offlineStillDown: 'Sigues sin conexión',
+  offlineStillDownDesc: 'No se encontró conexión a internet. Inténtalo de nuevo cuando tengas señal.',
+  backOnline: 'De nuevo en línea',
+  backOnlineDesc: 'Todo vuelve a estar disponible.',
+  offlineScreenTitle: 'Estás sin conexión',
+  offlineScreenDesc:
+    '{name} necesita una conexión a internet. Todo lo demás en tu dispositivo sigue funcionando — y nada sale de él.',
+  offlineGoHome: 'Volver al inicio',
+  offlineStrip: 'Sin conexión — datos en vivo en pausa. La información guardada se queda en este dispositivo.',
+  offlinePrivacyNote: 'Tus datos nunca salen de este dispositivo — sin conexión o con ella.',
 }
 
 const DICTS: Record<Lang, Record<TKey, string>> = { en, bn, hi, es }
