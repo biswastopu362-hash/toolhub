@@ -50,6 +50,8 @@ import { recordAppOpen } from '@/lib/telemetry'
 import { setActiveCrashApp } from '@/lib/crash-telemetry'
 import { evalCurrency, evalColor, evalUnitChain } from '@/lib/spotlight-plugins'
 import { WidgetStrip } from '@/components/os/home-widgets'
+import { useGlassLayer } from '@/lib/blur-budget'
+import { usePerfProbe } from '@/hooks/use-perf-probe'
 import { NotificationShade } from '@/components/os/notification-shade'
 import { useHashRoute } from '@/hooks/use-hash-route'
 import { useHydrated } from '@/hooks/use-hydrated'
@@ -320,6 +322,11 @@ function OsShell() {
       } catch {
         /* haptics unsupported */
       }
+      /* P9-W9 startup budget: begin pulling the lazy chunk NOW, in
+       * parallel with the 440ms zoom animation, so cached-cold opens
+       * spend their network time inside the transition instead of
+       * after it. Harmless when locked (chunk warms behind the gate). */
+      prefetchTool(id)
       /* D9 App Lock: locked apps open the PIN gate instead of the app */
       const lock = useAppStore.getState().appLock
       if (lock?.enabled && lock.lockedApps.includes(id)) {
@@ -479,6 +486,7 @@ function OsShell() {
             onOpenInStore={openInStore}
             editing={editing}
             setEditing={setEditing}
+            glassOn={!showApp}
           />
         </motion.div>
 
@@ -596,6 +604,7 @@ function HomeScreen({
   onOpenInStore,
   editing,
   setEditing,
+  glassOn,
 }: {
   onOpenApp: (id: string, origin?: HTMLElement | null) => void
   onOpenSearch: () => void
@@ -604,6 +613,8 @@ function HomeScreen({
   onOpenInStore: (id: string) => void
   editing: boolean
   setEditing: (v: boolean) => void
+  /** P9-W9 blur budget: false while an app window covers the home screen */
+  glassOn: boolean
 }) {
   const pagesRef = useRef<HTMLDivElement>(null)
   const gridEls = useRef<Map<number, HTMLDivElement>>(new Map())
@@ -800,7 +811,7 @@ function HomeScreen({
                 offlineHint ? 'pt-14' : installHint ? 'pt-16' : 'pt-2'
               }`}
             >
-              {page === 0 && <WidgetStrip onOpenApp={onOpenApp} onLight={onLight} />}
+              {page === 0 && <WidgetStrip onOpenApp={onOpenApp} onLight={onLight} glassActive={glassOn} />}
               <div
                 ref={(el) => {
                   if (el) gridEls.current.set(page, el)
@@ -1014,6 +1025,9 @@ const HomeItemView = memo(function HomeItemView({
   const lpTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lpStartRef = useRef<{ x: number; y: number } | null>(null)
   const tool = item.kind === 'app' ? getToolById(item.id) : undefined
+  /* P9-W9 blur budget: the quick menu yields its blur slot when another
+   * glass layer (shade/spotlight) is already open on phones */
+  const qmMuted = useGlassLayer('quick-menu', quickMenu && Boolean(tool), 60)
   const label =
     item.kind === 'app'
       ? (tool?.name ?? '')
@@ -1218,6 +1232,7 @@ const HomeItemView = memo(function HomeItemView({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             className="fixed inset-0 z-[60] flex items-center justify-center bg-black/45 p-6 backdrop-blur-md sm:backdrop-blur-xl"
+            data-glass-muted={qmMuted ? 'true' : undefined}
             /* close on pointerdown — the long-press release synthesizes a click
                on the backdrop that must NOT close the freshly opened menu */
             onPointerDown={() => setQuickMenu(false)}
@@ -1231,6 +1246,7 @@ const HomeItemView = memo(function HomeItemView({
               exit={{ scale: 0.92, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 380, damping: 30 }}
               className="w-full max-w-xs overflow-hidden rounded-3xl bg-white/[0.14] p-4 ring-1 ring-white/25 backdrop-blur-xl"
+              data-glass-muted={qmMuted ? 'true' : undefined}
               onClick={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
             >
@@ -1736,6 +1752,8 @@ function Spotlight({
   const hydrated = useHydrated()
   const { toast } = useToast()
   const { t: tt } = useLang()
+  /* P9-W9 blur budget: only the newest glass layer may blur on phones */
+  const glassMuted = useGlassLayer('spotlight', true, 40)
   const recents = useAppStore((s) => s.recents)
   const installed = useAppStore((s) => s.installed)
   const externalVersion = useExternalApps((s) => s.version)
@@ -1782,6 +1800,7 @@ function Spotlight({
          ops on mid-range devices; behind a 40% scrim the visual delta
          vs. 12px is imperceptible. Desktop keeps the 2xl glass. */
       className="absolute inset-0 z-40 flex flex-col bg-black/40 px-4 pt-[max(3rem,calc(env(safe-area-inset-top)+2rem))] backdrop-blur-md sm:backdrop-blur-2xl"
+      data-glass-muted={glassMuted ? 'true' : undefined}
       onClick={onClose}
       role="dialog"
       aria-label={tt('searchApps')}
@@ -2168,6 +2187,8 @@ function FolderOverlay({
   const layout = useAppStore((s) => s.layout)
   const setLayout = useAppStore((s) => s.setLayout)
   const installed = useAppStore((s) => s.installed)
+  /* P9-W9 blur budget: only the newest glass layer may blur on phones */
+  const glassMuted = useGlassLayer('folder-overlay', true, 40)
   const [pick, setPick] = useState(false)
   const [nameDraft, setNameDraft] = useState('')
 
@@ -2227,6 +2248,7 @@ function FolderOverlay({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       className="absolute inset-0 z-40 flex items-center justify-center bg-black/45 p-6 backdrop-blur-md sm:backdrop-blur-2xl"
+      data-glass-muted={glassMuted ? 'true' : undefined}
       onClick={() => {
         if (pick) setPick(false)
         else onClose()
@@ -2240,6 +2262,7 @@ function FolderOverlay({
         exit={{ scale: 0.92, opacity: 0 }}
         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
         className="w-full max-w-md rounded-3xl bg-white/[0.14] p-4 ring-1 ring-white/20 backdrop-blur-xl sm:p-5"
+        data-glass-muted={glassMuted ? 'true' : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -2328,6 +2351,12 @@ function AppWindow({ app, onHome, originRect }: { app: Tool; onHome: () => void;
   const toggleFavorite = useAppStore((s) => s.toggleFavorite)
   const isFav = favorites.includes(app.id)
   const { t: awT } = useLang()
+
+  /* P9-W9 performance probe — measures window-mount → first real content
+   * (startup budget) plus worst long-frame/interaction latency while the
+   * app is open; one session lands in toolhub.perf.v1 on close. */
+  const bodyRef = useRef<HTMLDivElement | null>(null)
+  usePerfProbe(app.id, bodyRef, true)
 
   /* P9-W8: offline contract — required apps are gated behind a graceful
    * offline screen (their live backends cannot render anything useful);
@@ -2450,8 +2479,9 @@ function AppWindow({ app, onHome, originRect }: { app: Tool; onHome: () => void;
         </Button>
       </header>
 
-      {/* App body — D87: per-app crash isolation · P9-W8: offline gate */}
-      <div className="flex-1 overflow-y-auto overscroll-contain">
+      {/* App body — D87: per-app crash isolation · P9-W8: offline gate ·
+          P9-W9: startup/interaction probe attaches to this container */}
+      <div ref={bodyRef} className="flex-1 overflow-y-auto overscroll-contain">
         <AppErrorBoundary appName={app.name} appId={app.id} onHome={onHome}>
           {gatedOffline ? (
             <OfflineAppScreen app={app} onHome={onHome} onRecovered={() => setNetOverride(true)} />

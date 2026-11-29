@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useLang } from '@/hooks/use-lang'
 import { localizeDigits } from '@/lib/i18n'
 import { useAppStore, type WidgetId } from '@/lib/store/app-store'
+import { useGlassLayer } from '@/lib/blur-budget'
 
 /* ================================================================== */
 /* Home widgets (D72 + v2.1 widget packs). Cards above the launcher    */
@@ -25,6 +26,8 @@ import { useAppStore, type WidgetId } from '@/lib/store/app-store'
 interface WidgetStripProps {
   onOpenApp: (id: string, el?: HTMLElement | null) => void
   onLight: boolean
+  /** P9-W9 blur budget: false while an app window covers the home screen */
+  glassActive?: boolean
 }
 
 /* ---------------- weather code → short label + emoji ---------------- */
@@ -291,16 +294,17 @@ interface CardBits {
   onOpenApp: (id: string, el?: HTMLElement | null) => void
 }
 
-function useCardCls(onLight: boolean) {
+function useCardCls(onLight: boolean, muted: boolean) {
   return useMemo(
     () =>
       cn(
         'relative overflow-hidden rounded-[1.4rem] p-3 text-left ring-1 backdrop-blur-md sm:backdrop-blur-xl transition-transform active:scale-[0.97]',
+        muted && 'glass-muted',
         onLight
           ? 'bg-white/55 ring-black/[0.08] shadow-[0_10px_26px_-14px_rgb(0_0_0/0.3)]'
           : 'bg-white/[0.12] ring-white/20 shadow-[0_10px_26px_-14px_rgb(0_0_0/0.5)]'
       ),
-    [onLight]
+    [onLight, muted]
   )
 }
 
@@ -524,7 +528,7 @@ function GoalsWidget({ bits, goal }: { bits: CardBits & { cls: string; titleCls:
 
 /* ---------------- strip ---------------- */
 
-export function WidgetStrip({ onOpenApp, onLight }: WidgetStripProps) {
+export function WidgetStrip({ onOpenApp, onLight, glassActive = true }: WidgetStripProps) {
   const now = useClock()
   const { t } = useLang()
   const widgets = useAppStore((s) => s.widgets)
@@ -555,7 +559,10 @@ export function WidgetStrip({ onOpenApp, onLight }: WidgetStripProps) {
     }
   }, [])
 
-  const cls = useCardCls(onLight)
+  /* P9-W9 blur budget: widget tiles blur only when home is front-most
+   * and nothing else holds the phone's blur slot */
+  const glassMuted = useGlassLayer('home-widgets', glassActive && widgets.length > 0, 0)
+  const cls = useCardCls(onLight, glassMuted)
   const titleCls = onLight ? 'text-zinc-900' : 'text-white'
   const subCls = onLight ? 'text-zinc-600' : 'text-white/65'
   const bits = { onLight, onOpenApp, now, cls, titleCls, subCls }

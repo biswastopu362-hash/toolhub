@@ -6,6 +6,7 @@ import { BellOff, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getToolById, tools } from '@/lib/tools/registry'
 import { cn } from '@/lib/utils'
+import { useGlassLayer } from '@/lib/blur-budget'
 import { useLang } from '@/hooks/use-lang'
 import {
   buildLiveFeed,
@@ -39,6 +40,8 @@ export function NotificationShade({
     typeof window === 'undefined' ? [] : buildLiveFeed()
   )
   const { t } = useLang()
+  /* P9-W9 blur budget: the shade holds the phone's single blur slot */
+  const glassMuted = useGlassLayer('notif-shade', true, 40)
 
   useEffect(() => {
     markAllRead()
@@ -57,6 +60,7 @@ export function NotificationShade({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       className="absolute inset-0 z-40 bg-black/35 backdrop-blur-md sm:backdrop-blur-xl"
+      data-glass-muted={glassMuted ? 'true' : undefined}
       onClick={onClose}
       role="dialog"
       aria-label={t('notificationCenter')}

@@ -2757,3 +2757,26 @@ Gates:
 Stage Summary:
 - P9-W8 closed: every app now has an explicit offline contract (gate / degrade-with-notice / just-works), retry banners probe the real network instead of trusting navigator.onLine, the SW update flow is user-visible in Settings and re-tested through a genuine byte-diff update, and the airplane-mode drill caught + fixed a pre-existing offline-boot hydration bug
 - Next: P9-W9 — performance budgets (startup/interaction budgets per app, blur-budget respect on phones, fix all regressions)
+
+## 2026-11-29 — P9-W9 · Performance budgets (Task ID: P9-W9)
+
+ROADMAP: P9-W9 — performance budgets: startup/interaction budgets per app, blur-budget respect on phones, fix all regressions
+
+What shipped:
+- `src/lib/perf-budget.ts` — three budget classes with explicit ms budgets: Light (startup ≤300ms · interaction ≤50ms, 18 tiny utilities), Standard (≤500/≤100, everything else incl. admin-linked platforms), Heavy (≤900/≤160, 32 games/studios/code/AI surfaces). Local session store `toolhub.perf.v1` (14-day retention, 40-session cap — same privacy contract as crash telemetry, never uploaded). Aggregation: per-app p50/p90/worst vs budget → pass/warn/fail verdicts (p90 governs with 3+ sessions, worst-case before that), platform summary + worst-startup offender.
+- `src/hooks/use-perf-probe.ts` — AppWindow instrumentation: startup = window mount → first real content commit (MutationObserver + double-rAF; the lazy loader's ToolSkeleton excluded via a new `data-tool-skeleton` marker; querySelector-based so any nesting shape works), interaction = worst longtask/interaction-event latency via two guarded PerformanceObservers. One session per app close, only if real content was reached (closed-mid-load sessions dropped). Handles tap opens AND hash deep-links (P9-W4 path) since it attaches at the window level.
+- Blur budget (`src/lib/blur-budget.ts` + globals.css): (1) tier cap — on phone viewports (<768px) `--tw-backdrop-blur` is overridden to 4–6px for md+ radii (12–40px) via unlayered CSS; (2) single topmost glass layer — shell surfaces register through `useGlassLayer(id, active, rank)`, rank mirrors visual z (widgets 0, banners 30, shade/spotlight/folder 40, quick menu/CC 60, lock gate 70, onboarding 95); on phones every non-topmost layer renders solid via `data-glass-muted`, desktop/tablet keep full glass. 11 shell surfaces wired (widgets strip, shade, CC, spotlight, quick menu, folder overlay, lock gate, onboarding, offline + install banners, admin panel badge). WidgetStrip gained `glassActive` (false while an app covers home).
+- Startup regression fix: `openApp()` now calls `prefetchTool(id)` first — the lazy chunk download starts in parallel with the 440ms zoom animation instead of after it (every launch path funnels through openApp).
+- Admin Console: new **Performance budgets** panel (Fortify · P9-W9) — device-tier badge, summary strip (measured / within budget / warn / over), severity-sorted per-app table (class, budget, p50, p90, worst interaction, verdict) with verdict filter chips, "Warm all app chunks" (staggered preload of all 90 lazy bundles), "Clear history" confirm dialog, 10s live poll; empty-state explainer of the three budgets.
+
+Fixed during the wave:
+- `useCardCls` useMemo deps missing `muted` → widget tiles never re-rendered their mute state (caught by the live blur-handoff drill).
+- Glass stack originally ranked by registration order only — onboarding (z-95) muted while the shade (z-40) held the slot on top of it; rewrote the stack to rank by visual z-order with registration order as tie-breaker.
+- Build-optimizer trap: static `backdrop-filter` values compile to `-webkit-` only (Lightning CSS targets Safari <18) and Chrome 158 has dropped the alias entirely — caps moved to the `--tw-backdrop-blur` var and the muted rule uses var indirection so both declarations survive.
+- Stale Turbopack CSS chunks masked the above; full `.next` wipe required to prove the fix (environment artifact, third occurrence).
+
+E2E agent-browser: blur cap verified live (md 12px→4px, xl 24px→6px at 360; desktop keeps 24px); blur handoff drill — onboarding open → banner+widgets muted, skip onboarding → widgets regain blur, dismiss install banner → widgets alone hold slot, open shade → widgets muted + shade 4px unmuted, spotlight over shade → shade muted + spotlight unmuted (equal-rank tie-break correct); perf probe — calculator 299ms/0ms, gallery 306/0, notes 305/0, code-editor 589ms/340ms (real long-frame captured), admin-console auto-measured too, no StrictMode double-record; panel — tier badge phone, verdicts fail/warn/pass matching budgets, fail filter isolates code-editor, warm toast "Prefetching all 90 lazy app bundles", clear-history dialog → store emptied → empty state; tier attr phone→phone→desktop across 360/390/1280; 0px overflow all three widths; screenshots captured (shade-over-widgets + desktop home).
+
+Stage Summary:
+- P9-W9 closed: the platform now has measurable budgets instead of vibes — every app close lands a startup/interaction sample against its class, the Admin Console turns them into verdicts with one-click remediation, and phones spend their GPU blur budget on exactly one surface at a time
+- Next: P9-W10 — Phase 9 QA Day: full 90-app marathon, zero-error gate → tag v2.3

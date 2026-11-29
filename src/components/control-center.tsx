@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { ACCENTS, MODES, WALLPAPERS, type ModeId } from '@/lib/theme'
 import { useAppStore } from '@/lib/store/app-store'
+import { useGlassLayer } from '@/lib/blur-budget'
 import { useLang } from '@/hooks/use-lang'
 import type { TKey } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
@@ -71,6 +72,8 @@ export function ControlCenter({
   const setMode = useAppStore((s) => s.setMode)
   const accent = useAppStore((s) => s.accent)
   const setAccent = useAppStore((s) => s.setAccent)
+  /* P9-W9 blur budget: the control center holds the phone's single blur slot */
+  const glassMuted = useGlassLayer('control-center', true, 60)
   const wallpaper = useAppStore((s) => s.wallpaper)
   const setWallpaper = useAppStore((s) => s.setWallpaper)
   const activeCustom = useAppStore((s) =>
@@ -93,6 +96,7 @@ export function ControlCenter({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       className="absolute inset-0 z-[60] flex flex-col justify-end bg-black/35 backdrop-blur-sm"
+      data-glass-muted={glassMuted ? 'true' : undefined}
       onClick={onClose}
       role="dialog"
       aria-label={t('quickSettings')}
@@ -109,6 +113,7 @@ export function ControlCenter({
           if (info.offset.y > 120 || info.velocity.y > 500) onClose()
         }}
         className="w-full rounded-t-[1.75rem] bg-background/90 pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl ring-1 ring-border backdrop-blur-md sm:backdrop-blur-2xl"
+        data-glass-muted={glassMuted ? 'true' : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         {/* grabber */}

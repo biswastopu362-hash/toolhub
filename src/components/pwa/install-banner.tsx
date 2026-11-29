@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { useLang } from '@/hooks/use-lang'
+import { useGlassLayer } from '@/lib/blur-budget'
 
 /**
  * One-tap PWA install banner for the home screen.
@@ -138,6 +139,8 @@ export function InstallBanner({
   }, [deferred, busy])
 
   const visible = !suppressed && mode !== 'hidden'
+  /* P9-W9 blur budget: the hint holds a blur slot only while visible */
+  const glassMuted = useGlassLayer('install-banner', visible, 30)
 
   /* Let the home screen push the icon grid down while the hint is up */
   useEffect(() => {
@@ -155,7 +158,8 @@ export function InstallBanner({
           className="pointer-events-none absolute inset-x-0 top-[max(3.6rem,calc(env(safe-area-inset-top)+3.1rem))] z-30 flex justify-center px-4"
         >
           {mode === 'native' && (
-            <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-black/50 py-1.5 pl-3.5 pr-1.5 text-white shadow-2xl backdrop-blur-xl">
+            <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-black/50 py-1.5 pl-3.5 pr-1.5 text-white shadow-2xl backdrop-blur-xl"
+              data-glass-muted={glassMuted ? 'true' : undefined}>
               <Smartphone className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden />
               <span className="truncate text-xs font-medium">{t('addToolhubHome')}</span>
               <button
@@ -178,7 +182,8 @@ export function InstallBanner({
           )}
 
           {mode === 'ios' && (
-            <div className="pointer-events-auto w-full max-w-sm rounded-2xl border border-white/25 bg-black/55 text-white shadow-2xl backdrop-blur-xl">
+            <div className="pointer-events-auto w-full max-w-sm rounded-2xl border border-white/25 bg-black/55 text-white shadow-2xl backdrop-blur-xl"
+              data-glass-muted={glassMuted ? 'true' : undefined}>
               <div className="flex items-start gap-3 p-3.5">
                 <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-emerald-300" aria-hidden />
                 <div className="min-w-0 flex-1">
@@ -219,7 +224,8 @@ export function InstallBanner({
           )}
 
           {mode === 'manual' && (
-            <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-black/50 py-1.5 pl-3.5 pr-1.5 text-white shadow-2xl backdrop-blur-xl">
+            <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-full border border-white/25 bg-black/50 py-1.5 pl-3.5 pr-1.5 text-white shadow-2xl backdrop-blur-xl"
+              data-glass-muted={glassMuted ? 'true' : undefined}>
               <Menu className="h-3.5 w-3.5 shrink-0 text-emerald-300" aria-hidden />
               <span className="truncate text-xs font-medium text-white/90">{t('browserMenuInstall')}</span>
               <button

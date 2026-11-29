@@ -9,6 +9,7 @@ import { useAppStore } from '@/lib/store/app-store'
 import { hashPin } from '@/lib/pin-hash'
 import { unlockBiometric } from '@/lib/webauthn'
 import { cn } from '@/lib/utils'
+import { useGlassLayer } from '@/lib/blur-budget'
 
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'] as const
 
@@ -31,6 +32,8 @@ export function LockGate({
 }) {
   const { toast } = useToast()
   const tool = getToolById(appId)
+  /* P9-W9 blur budget: the gate takes the phone's single blur slot */
+  const glassMuted = useGlassLayer('lock-gate', true, 70)
   const [pin, setPin] = useState('')
   const [error, setError] = useState(false)
   const [checking, setChecking] = useState(false)
@@ -116,6 +119,7 @@ export function LockGate({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
       className="absolute inset-0 z-[70] flex flex-col items-center justify-center bg-zinc-950/80 px-6 backdrop-blur-2xl"
+      data-glass-muted={glassMuted ? 'true' : undefined}
       role="dialog"
       aria-label={folderName ? `${folderName} is locked` : `${tool?.name ?? 'App'} is locked`}
     >

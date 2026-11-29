@@ -22,6 +22,7 @@ import { RefreshCw, WifiOff, X } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { useLang } from '@/hooks/use-lang'
 import { probeConnectivity, useOnline } from '@/lib/offline'
+import { useGlassLayer } from '@/lib/blur-budget'
 
 export function OfflineBanner({
   suppressed = false,
@@ -74,6 +75,8 @@ export function OfflineBanner({
   }, [probing, t, toast])
 
   const visible = !online && !dismissed && !suppressed
+  /* P9-W9 blur budget: the pill holds a blur slot only while visible */
+  const glassMuted = useGlassLayer('offline-banner', visible, 30)
 
   /* Home screen shifts its grid down (mirrors the install banner contract). */
   useEffect(() => {
@@ -93,6 +96,7 @@ export function OfflineBanner({
           <div
             data-offline-banner="true"
             className="pointer-events-auto flex w-full max-w-sm items-center gap-2 rounded-full border border-amber-300/40 bg-amber-950/85 py-1.5 pl-3.5 pr-1.5 text-amber-50 shadow-2xl backdrop-blur-xl"
+            data-glass-muted={glassMuted ? 'true' : undefined}
           >
             <WifiOff className="size-3.5 shrink-0 text-amber-300" aria-hidden />
             <span className="min-w-0 flex-1 truncate text-xs font-medium" title={t('offlineBannerDesc')}>

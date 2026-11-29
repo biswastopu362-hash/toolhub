@@ -63,6 +63,7 @@ import { LIMITS, validatePlatformForm, type FieldErrors } from '@/lib/input-hard
 import { DiagnosticsCenter } from '@/components/tools/diagnostics-center'
 import { CrashTelemetryPanel } from '@/components/tools/crash-telemetry-panel'
 import { StorageAuditPanel } from '@/components/tools/storage-audit-panel'
+import { PerformancePanel } from '@/components/tools/performance-panel'
 
 /* ------------------------------------------------------------------ */
 /* Local metadata                                                      */
@@ -502,6 +503,9 @@ export default function AdminConsole() {
 
       {/* P9-W7 — migration matrix, corruption quarantine, backup coverage */}
       <StorageAuditPanel />
+
+      {/* P9-W9 — per-app startup/interaction budgets, blur-budget tier */}
+      <PerformancePanel />
 
       {/* list */}
       <div>

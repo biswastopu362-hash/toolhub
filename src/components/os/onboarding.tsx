@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import { useLang } from '@/hooks/use-lang'
 import { localizeDigits } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
+import { useGlassLayer } from '@/lib/blur-budget'
 import { tools } from '@/lib/tools/registry'
 
 /**
@@ -58,6 +59,8 @@ function makeId(prefix: string): string {
 export default function Onboarding() {
   const { t, lang } = useLang()
   const [open, setOpen] = useState(false)
+  /* P9-W9 blur budget: onboarding takes the phone's single blur slot */
+  const glassMuted = useGlassLayer('onboarding', open, 95)
   const [step, setStep] = useState(0)
   const [seeded, setSeeded] = useState(false)
   const [a2hs, setA2hs] = useState<A2hs>('desktop')
@@ -150,6 +153,7 @@ export default function Onboarding() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           className="fixed inset-0 z-[95] flex items-end justify-center bg-black/55 p-4 backdrop-blur-md sm:items-center"
+          data-glass-muted={glassMuted ? 'true' : undefined}
           role="dialog"
           aria-modal="true"
           aria-label={t('obWelcomeTitle')}
@@ -175,6 +179,7 @@ export default function Onboarding() {
                 animate={{ scale: 1, opacity: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 18 }}
                 className="relative grid size-20 place-items-center rounded-[1.6rem] bg-white/20 ring-1 ring-white/40 backdrop-blur"
+                data-glass-muted={glassMuted ? 'true' : undefined}
               >
                 <StepIcon className="size-10" strokeWidth={1.7} aria-hidden />
               </motion.span>

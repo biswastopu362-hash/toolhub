@@ -631,3 +631,45 @@ html.amoled {
   will-change: transform;
   transform-origin: center;
 }
+
+/* ------------------------------------------------------------------ */
+/* ------------------------------------------------------------------ */
+/* P9-W9 — Blur budget                                                 */
+/*                                                                     */
+/* backdrop-filter forces the compositor to re-sample everything       */
+/* behind a glass surface every frame; stacked glass on phones blows   */
+/* the frame budget on mid-range GPUs. Two rules keep it in check:     */
+/*                                                                     */
+/* 1. Tier cap — on phone-tier viewports (<768px) blur radii above md  */
+/*    are downgraded to 4–6px (perceptually near-identical behind      */
+/*    scrims, ~6x cheaper). Tablet/desktop keep the full glass look.   */
+/* 2. Topmost-only — shell surfaces register via useGlassLayer(); on   */
+/*    phones all non-topmost layers render solid via data-glass-muted. */
+/*                                                                     */
+/* Implementation note: the caps override the Tailwind v4 filter chain */
+/* variable (--tw-backdrop-blur) instead of the backdrop-filter        */
+/* property — the build optimizer emits static backdrop-filter values  */
+/* as -webkit- only, which modern Chromium no longer accepts. Var-based */
+/* overrides ride the same composition chain the utilities use.        */
+/* ------------------------------------------------------------------ */
+
+@media (max-width: 767.98px) {
+  html[data-blur-budget='phone'] [class*='backdrop-blur-2xl'],
+  html[data-blur-budget='phone'] [class*='backdrop-blur-xl'],
+  html[data-blur-budget='phone'] [class*='backdrop-blur-lg'] {
+    --tw-backdrop-blur: blur(6px) !important;
+  }
+  html[data-blur-budget='phone'] [class*='backdrop-blur-md'] {
+    --tw-backdrop-blur: blur(4px) !important;
+  }
+}
+
+/* Muted (non-topmost) glass layers render with no blur at all — var
+   indirection so both the standard and -webkit declarations survive
+   the build optimizer (static values are emitted webkit-only). */
+[data-glass-muted='true'],
+.glass-muted {
+  --glass-muted-filter: none;
+  -webkit-backdrop-filter: var(--glass-muted-filter);
+  backdrop-filter: var(--glass-muted-filter);
+}
