@@ -2780,3 +2780,27 @@ E2E agent-browser: blur cap verified live (md 12px→4px, xl 24px→6px at 360; 
 Stage Summary:
 - P9-W9 closed: the platform now has measurable budgets instead of vibes — every app close lands a startup/interaction sample against its class, the Admin Console turns them into verdicts with one-click remediation, and phones spend their GPU blur budget on exactly one surface at a time
 - Next: P9-W10 — Phase 9 QA Day: full 90-app marathon, zero-error gate → tag v2.3
+
+## 2026-11-30 — P9-W10 · Phase 9 QA Day (Task ID: P9-W10)
+
+ROADMAP: P9-W10 — full 90-app marathon, zero-error gate → tag v2.3
+
+What shipped:
+- **Marathon harness** (`/home/z/scratch/marathon.sh`, off-repo): opens every app via the real `#/app/<id>` deep-link path (same funnel as taps — includes W9's openApp prefetch warming), seeds all 90 apps installed via `toolhub-store` v6, polls `[data-tool-skeleton]` gone (adapts to dev chunk compiles, 25s cap), then captures per app: window render (`role=dialog` + correct aria-label), skeleton-stuck flag, 0px-overflow probe (`scrollWidth === innerWidth`), uncaught page errors, and console error/warning lines — one JSONL line per app.
+- **Full marathon, three viewports**: 390×844 and 360×740 and 1280×800 — all 90 apps each. Every app rendered its real window with the right label; zero stuck skeletons; zero page errors; zero console errors/warnings; scrollWidth === innerWidth on every app at every width.
+- **Zero-error gate (the formal one)**: cleared `toolhub.crashes.v1`, ran full 90-app coverage on the 2.3.0 build, read the telemetry back through the platform's own instrumentation: **2 sessions, 0 crashes, 0 errors → session health score 100**. The Crash & Error Telemetry panel shows "100 session health score … Crashes 0 Errors 0".
+- **Interaction drills**: calculator 2+3=5 (async taps — synchronous click batching is a test artifact, not an app bug); Settings shows ToolHub v2.3.0; Admin Console unlock → Storage Audit → Crash panel all live.
+- **Version bump**: `APP_VERSION` 2.2.0 → **2.3.0** (src/lib/constants.ts) — Settings "Software update" + About + Help Center all read it. SW cache `toolhub-v5` intentionally not bumped (no precache asset change).
+- **QA-day catch — backup domain map gaps**: the Storage Audit flagged **13 localStorage keys missing from the backup domain map** (data silently lost on backup/restore): toolhub-journal, toolhub-regex-flags, toolhub-regex-replacement, toolhub-diff-left, toolhub-diff-right, toolhub-emi, toolhub-clock-world, toolhub-cron-expr, toolhub-ts-epoch, toolhub-ts-dt, toolhub-mindmaps, toolhub.perf.v1 (W9 store), toolhub-shopping:active — plus toolhub-shopping:seeded mapped as transient (exclude). All added to `src/lib/storage-domains.ts` with labels + hints; re-run shows **"all audits passed · Migration 7/7 · 0 findings · coverage complete"**.
+- Remaining warn is environment-only: "Platform feature support 7/8 · missing: Web Share" (headless Chrome capability probe, by design).
+
+Fixed during the wave (root causes, mostly environment):
+- **Sandbox OOM during marathon**: next-server killed at ~2.6GB RSS while compiling the heavy studio app graph (16 apps sharing one node_modules chunk). Diagnosed via dmesg (`oom-kill … task=next-server`), ChunkLoadError storm was the symptom. Mitigated with two-generation coverage: heavy-tail segment first on a fresh server, light 72-app segment after; boot-settle probe (t40/t70/t90 200-checks) gates each generation. ~50% of cold boots die in the post-compile window — the settle probe catches those.
+- **Stale in-memory module**: the Admin panel kept reporting the old domain map after edits — Turbopack dev reuses chunk URLs, so SW/disk caches hold stale bodies; fresh browser profile proves the fix (0 findings). Dev-only artifact; the W8 SW update flow is the real-user equivalent.
+- Sync-click test artifact documented (calculator): batched synchronous .click() collapses React state updates — tests must tap with real delays.
+
+Quality gates: bunx tsc --noEmit → 0 errors · bun run lint → 0 errors. Screenshots: evidence-settings-230.png, evidence-storage-audit-pass.png, evidence-crash-100.png.
+
+Stage Summary:
+- P9-W10 closed: Phase 9 ends with the whole 90-app catalog exercised end-to-end at three widths on the 2.3.0 build, the platform's own telemetry vouching for zero crashes/errors, and the last silent data-loss path (13 unmapped storage keys) closed. Roadmap line checked; tag v2.3 cut.
+- Next: Phase 10 — v2.4 "Delight" (user-friendly wave), starting with its first wave.

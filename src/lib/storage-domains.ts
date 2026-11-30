@@ -49,12 +49,28 @@ export const LS_KEYS: Record<string, LsMeta> = {
   'toolhub.crashes.v1': { label: 'Crash telemetry', hint: 'error history + session health' },
   'toolhub.notifs': { label: 'Notification center', hint: 'notification list & read state' },
   'toolhub.games.v1': { label: 'Game scores', hint: 'high scores across the arcade' },
+  /* P9-W10 QA-day audit finds: nine more data keys the W7 map predated —
+   * backup/restore now packs every one of them. */
+  'toolhub-journal': { label: 'Journal', hint: 'daily journal entries' },
+  'toolhub-regex-flags': { label: 'Regex Tester flags', hint: 'pattern flags' },
+  'toolhub-regex-replacement': { label: 'Regex Tester replacement', hint: 'replacement pattern' },
+  'toolhub-diff-left': { label: 'Diff Checker left pane', hint: 'left comparison text' },
+  'toolhub-diff-right': { label: 'Diff Checker right pane', hint: 'right comparison text' },
+  'toolhub-emi': { label: 'Loan Calculator state', hint: 'loan inputs & results' },
+  'toolhub-clock-world': { label: 'World clock cities', hint: 'selected time zones' },
+  'toolhub-cron-expr': { label: 'Cron & Timestamp state', hint: 'cron expression & converter values' },
+  'toolhub-ts-epoch': { label: 'Epoch converter input', hint: 'unix timestamp field' },
+  'toolhub-ts-dt': { label: 'Datetime converter input', hint: 'date-time field' },
+  'toolhub-mindmaps': { label: 'Mind Maps', hint: 'saved mind-map documents' },
+  'toolhub.perf.v1': { label: 'Performance sessions', hint: 'startup/interaction budget samples (14-day window)' },
+  'toolhub-shopping:active': { label: 'Shopping List active', hint: 'currently open list id' },
   /* known-but-transient keys — mapped so coverage is complete, excluded so
    * backups never carry meaningless state. */
   'nextauth.message': { label: 'NextAuth broadcast', hint: 'transient cross-tab sign-in message', exclude: true },
   'toolhub-celebrated': { label: 'Launch celebration flag', hint: 'one-time v2.0 toast marker (re-fires after restore)', exclude: true },
   'toolhub-onboarded': { label: 'Onboarding flag', hint: 'welcome-tour dismissed state (re-fires after restore)', exclude: true },
   'toolhub.share.pending': { label: 'Pending share', hint: 'in-flight share-target handoff', exclude: true },
+  'toolhub-shopping:seeded': { label: 'Shopping List seed flag', hint: 'one-time demo seed marker (re-seeds after restore)', exclude: true },
 }
 
 /** Playback positions are written per video (`toolhub-vp:<kind>:<id>`). */
