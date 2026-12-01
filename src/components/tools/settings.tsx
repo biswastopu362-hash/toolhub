@@ -19,6 +19,7 @@ import {
   Sun,
   Trash2,
   Wrench,
+  Lightbulb,
   type LucideIcon,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -588,6 +589,31 @@ export default function SettingsTool() {
         </Button>
       </Card>
 
+      {/* ---------------- P10-W1: Replay app tips ---------------- */}
+      <Card className="gap-4 p-4">
+        <div className="flex items-center gap-3">
+          <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow">
+            <Lightbulb className="size-7" aria-hidden="true" />
+          </div>
+          <div className="min-w-0">
+            <h3 className="text-lg font-bold">{t('tipsReplayTitle')}</h3>
+            <p className="text-sm text-muted-foreground">{t('tipsReplayDesc')}</p>
+          </div>
+        </div>
+        <Separator />
+        <Button
+          variant="outline"
+          className="h-11 gap-2"
+          onClick={() => {
+            useAppStore.getState().resetTips()
+            toast({ title: t('tipsReplayDone') })
+          }}
+        >
+          <RotateCcw className="size-4" aria-hidden="true" />
+          {t('tipsReplayBtn')}
+        </Button>
+      </Card>
+
       {/* ---------------- P9-W8: Software update ---------------- */}
       <Card className="gap-4 p-4">
         <div className="flex items-center gap-3">
@@ -643,16 +669,26 @@ export default function SettingsTool() {
             {t('pwaNote')}
           </p>
         </div>
-        <Button
-          variant="outline"
-          className="h-11 gap-2"
-          onClick={() =>
-            window.dispatchEvent(new CustomEvent<string>('toolhub:open-app', { detail: 'help' }))
-          }
-        >
-          <LifeBuoy className="size-4" aria-hidden="true" />
-          Open Help Center
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            variant="outline"
+            className="h-11 flex-1 gap-2"
+            onClick={() =>
+              window.dispatchEvent(new CustomEvent<string>('toolhub:open-app', { detail: 'help' }))
+            }
+          >
+            <LifeBuoy className="size-4" aria-hidden="true" />
+            Open Help Center
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11 flex-1 gap-2"
+            onClick={() => window.dispatchEvent(new CustomEvent('toolhub:whats-new'))}
+          >
+            <Sparkles className="size-4" aria-hidden="true" />
+            {t('whatsNewOpen')}
+          </Button>
+        </div>
       </Card>
     </div>
   )

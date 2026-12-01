@@ -2804,3 +2804,27 @@ Quality gates: bunx tsc --noEmit → 0 errors · bun run lint → 0 errors. Scre
 Stage Summary:
 - P9-W10 closed: Phase 9 ends with the whole 90-app catalog exercised end-to-end at three widths on the 2.3.0 build, the platform's own telemetry vouching for zero crashes/errors, and the last silent data-loss path (13 unmapped storage keys) closed. Roadmap line checked; tag v2.3 cut.
 - Next: Phase 10 — v2.4 "Delight" (user-friendly wave), starting with its first wave.
+
+## P10-W1 — Onboarding v2 (2026-12-01, v2.4 wave)
+
+What shipped:
+- **Per-app first-open tips** (`src/lib/tools/app-tips.ts`): a parallel registry of 27 grounded tips (notes, store, clock, weather, calendar, reminders, QR Studio, unit converter, calculator, expense/habit/health/goal trackers, flashcards, backup-restore, code editor, task board, game center, journal, AI chat, wallpaper studio, translator, PDF tools, shopping list, settings, help, voice recorder). Every tip is verified against the app's real shipped description — no aspirational copy. Bumping a tip's content id re-shows it.
+- **Tip card overlay** (`src/components/os/app-tip-overlay.tsx`): compact non-blocking bottom card (z-55) that floats above the app window 700ms after the 440ms zoom settles. Solid bg-card + shadow — deliberately no backdrop-blur, so the phone's single glass slot (blur budget) stays free for full-screen overlays. pointer-events live on the card only; the app beneath stays fully usable. Shows once per tip id via `toolhub-store.tipsSeen` (appId → tip id); X + "Got it" both ack. i18n'd chrome (Tip / Got it / Dismiss) in all 4 locales. Render-time stale-state adjustment (React's documented pattern) instead of setState-in-effect.
+- **"What's new" digest** (`src/lib/whats-new.ts` + `src/components/os/onboarding-v2.tsx`): one-time upgrade modal for the running APP_VERSION — v2.3.0 entry "The reliability release" with 6 highlights (crash/error telemetry, input hardening, offline resilience, performance budgets, storage audit, 90-app QA marathon). Sequenced behind the first-run tour: only opens once the D85 onboarding flag exists AND the shell sits on the home route (never ambushes an app session or deep link); polls until both hold, celebration toast (1800ms) never races it. Ack persists in `toolhub-store.platformVersionSeen` → re-appears automatically after the next release. Re-openable via Settings → About "See what's new" (`toolhub:whats-new` event) and "Full changelog" acks + deep-opens Help Center. Takes the blur slot at z-95, scrollable max-h-[86dvh] card.
+- **Discoverability nudges** (`src/lib/nudges.ts` + invisible `DiscoverabilityNudges` mount): data-driven hints computed purely from the persisted store — (1) "Try <app>" for installed-but-never-opened apps in registry order (dock/system chrome excluded), (2) folders nudge for 10+-app grids with zero folders, (3) widgets nudge when all widgets are disabled, (4) favorites nudge for active users with none pinned. Delivered into the existing OS notification shade (tap deep-opens the suggested app), max 2 per boot, each id fires once ever (`nudgesSeen`), ids already in the shade are skipped (no dupes).
+- **Store**: `toolhub-store` persist version 6 → 7; new fields `tipsSeen` / `nudgesSeen` / `platformVersionSeen` with explicit v7 migration backfill (idempotent-forward, storage-audit matrix safe). Everything rides the existing backup/restore domain — zero new localStorage keys, domain map unchanged.
+- **Settings**: new "Replay app tips" card (Reset tips + toast confirmation) and About-card "See what's new" button; both wired for the digest/tip lifecycles.
+
+E2E drill (agent-browser, real flows):
+- **Upgrade simulation**: fresh profile → seed `toolhub-onboarded`, reload → digest appears (~3s) with correct title/badge/6 items → Continue → `platformVersionSeen: "2.3.0"` persisted → reload → no re-show.
+- **Nudge pipeline**: 3 boots pushed exactly gallery+camera → unit-converter+qr-generator → weather+notes (2/boot, registry order, dock apps calculator/clock/files/store/settings correctly skipped, no repeats); shade renders all 6.
+- **Tip lifecycle**: shade tap "Try Notes" → Notes opens (`#/app/notes`) → tip card "Notes that stay yours" appears → Got it → `tipsSeen.notes = "notes-v1"` persisted → re-open → no card → Settings Reset tips (toast + `tipsSeen` emptied) → re-open → card returns.
+- **Digest re-entry**: Settings "See what's new" re-opens the modal; "Full changelog" acks + lands on `#/app/help`.
+- **Layout**: 0px overflow (`scrollWidth === innerWidth`) on home at 360/390/1280, and with digest open and tip card open; tip card 336px wide at 360 (14px above bottom safe-area inset), centered 448px at 1280; digest 448×688 at 1280, fully usable at 360.
+- Console clean (no new errors/warnings); screenshots: /tmp/digest-360.png, /tmp/digest-1280.png, /tmp/tip-360.png, /tmp/tip-1280.png.
+
+Quality gates: bunx tsc --noEmit → 0 errors · bun run lint → 0 errors (one `react-hooks/set-state-in-effect` violation caught and redesigned to render-time adjustment).
+
+Stage Summary:
+- P10-W1 closed: the OS now greets returning users with a real release digest, teaches each app's first open with grounded tips, and quietly surfaces undiscovered apps/features through the existing shade — all state riding the v7 store so backup/restore covers it with no new keys. Roadmap line checked.
+- Next: P10-W2 — Coach marks + tooltips (long-press menus, folders, widgets, dock, Spotlight).

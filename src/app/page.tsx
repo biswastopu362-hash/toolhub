@@ -45,6 +45,8 @@ import { OfflineBanner } from '@/components/os/offline-banner'
 import { useOnline } from '@/lib/offline'
 import Onboarding from '@/components/os/onboarding'
 import { LaunchCelebration } from '@/components/os/launch-celebration'
+import { AppTipOverlay } from '@/components/os/app-tip-overlay'
+import { WhatsNewDigest, DiscoverabilityNudges } from '@/components/os/onboarding-v2'
 import { AutoSync } from '@/components/os/auto-sync'
 import { recordAppOpen } from '@/lib/telemetry'
 import { setActiveCrashApp } from '@/lib/crash-telemetry'
@@ -578,6 +580,13 @@ function OsShell() {
 
         {/* D90 launch day — one-time v2.0 celebration toast */}
         <LaunchCelebration />
+
+        {/* P10-W1 — per-app first-open tip card (floats above the app window) */}
+        <AppTipOverlay appId={routeGated ? null : appId} />
+
+        {/* P10-W1 — upgrade "What's new" digest (self-gating) + boot nudges (no UI) */}
+        <WhatsNewDigest />
+        <DiscoverabilityNudges />
 
         {/* v2.1 automatic cloud backup watcher (no UI; gated by session + setting) */}
         <AutoSync />

@@ -274,6 +274,20 @@ const en = {
   launchToastDesc:
     'Accounts & cloud backup, full Bengali, theme engine v3, Help Center and a brand-new onboarding. Open Help Center for the full story.',
 
+  /* Onboarding v2 (P10-W1) — per-app tips, what's-new digest, discoverability */
+  tipLabel: 'Tip',
+  tipGotIt: 'Got it',
+  tipDismiss: 'Dismiss tip',
+  whatsNewTitle: "What's new in ToolHub",
+  whatsNewSub: 'The highlights since your last visit',
+  whatsNewContinue: 'Continue',
+  whatsNewFull: 'Full changelog',
+  whatsNewOpen: "See what's new",
+  tipsReplayTitle: 'Replay app tips',
+  tipsReplayDesc: 'Shows the first-open tip card again the next time you open each app.',
+  tipsReplayBtn: 'Reset tips',
+  tipsReplayDone: 'First-open tips reset',
+
   /* Cloud Sync v2 (v2.1) — automatic backup + end-to-end encryption */
   autoBackup: 'Automatic backup',
   autoBackupDesc: 'Pushes changed data to the cloud a few seconds after you edit. Runs while you are signed in.',
@@ -720,6 +734,20 @@ const bn: Record<TKey, string> = {
   launchToastDesc:
     'অ্যাকাউন্ট ও ক্লাউড ব্যাকআপ, পূর্ণ বাংলা, থিম ইঞ্জিন v3, হেল্প সেন্টার আর নতুন অনবোর্ডিং। পুরো গল্প জানতে Help Center খুলুন।',
 
+  /* Onboarding v2 (P10-W1) */
+  tipLabel: 'টিপ',
+  tipGotIt: 'বুঝেছি',
+  tipDismiss: 'টিপ বন্ধ করুন',
+  whatsNewTitle: 'ToolHub-এ নতুন কী আছে',
+  whatsNewSub: 'আপনার শেষ ভিজিটের পর থেকে মূল আপডেটগুলো',
+  whatsNewContinue: 'চালিয়ে যান',
+  whatsNewFull: 'সম্পূর্ণ পরিবর্তনসূচি',
+  whatsNewOpen: 'নতুন কী আছে দেখুন',
+  tipsReplayTitle: 'অ্যাপ টিপ আবার চালান',
+  tipsReplayDesc: 'প্রতিটি অ্যাপ পরের বার খুললে প্রথম-বারের টিপ কার্ড আবার দেখা যাবে।',
+  tipsReplayBtn: 'টিপ রিসেট করুন',
+  tipsReplayDone: 'প্রথম-বারের টিপ রিসেট হয়েছে',
+
   /* Cloud Sync v2 (v2.1) */
   autoBackup: 'অটোমেটিক ব্যাকআপ',
   autoBackupDesc: 'আপনি এডিট করার কয়েক সেকেন্ড পরে বদলানো ডেটা ক্লাউডে পাঠানো হয়। সাইন-ইন থাকলে চলে।',
@@ -1152,6 +1180,20 @@ const hi: Record<TKey, string> = {
   launchToastTitle: 'ToolHub {v} आ गया है 🎉',
   launchToastDesc: 'अकाउंट और क्लाउड बैकअप, पूरा बंगाली, थीम इंजन v3, Help Center और बिल्कुल नया ऑनबोर्डिंग। पूरी कहानी के लिए Help Center खोलें।',
 
+  /* Onboarding v2 (P10-W1) */
+  tipLabel: 'टिप',
+  tipGotIt: 'समझ गए',
+  tipDismiss: 'टिप बंद करें',
+  whatsNewTitle: 'ToolHub में नया क्या है',
+  whatsNewSub: 'आपकी आखिरी विज़िट के बाद की मुख्य खासियतें',
+  whatsNewContinue: 'जारी रखें',
+  whatsNewFull: 'पूरा बदलाव-विवरण',
+  whatsNewOpen: 'नया क्या है देखें',
+  tipsReplayTitle: 'ऐप टिप दोबारा चलाएँ',
+  tipsReplayDesc: 'अगली बार हर ऐप खोलने पर पहली-बार वाला टिप कार्ड फिर दिखेगा।',
+  tipsReplayBtn: 'टिप रीसेट करें',
+  tipsReplayDone: 'पहली-बार वाले टिप रीसेट हो गए',
+
   /* Cloud Sync v2 (v2.1) — automatic backup + end-to-end encryption */
   autoBackup: 'ऑटोमैटिक बैकअप',
   autoBackupDesc: 'बदलाव के कुछ सेकंड बाद बदला डेटा क्लाउड पर पहुँच जाता है। साइन इन रहने तक चलता है।',
@@ -1583,6 +1625,20 @@ const es: Record<TKey, string> = {
   /* Launch Day (D90) */
   launchToastTitle: 'Ya está aquí ToolHub {v} 🎉',
   launchToastDesc: 'Cuentas y copia en la nube, bengalí completo, motor de temas v3, Help Center y un onboarding totalmente nuevo. Abre Help Center para conocer toda la historia.',
+
+  /* Onboarding v2 (P10-W1) */
+  tipLabel: 'Consejo',
+  tipGotIt: 'Entendido',
+  tipDismiss: 'Descartar consejo',
+  whatsNewTitle: 'Novedades de ToolHub',
+  whatsNewSub: 'Lo más destacado desde tu última visita',
+  whatsNewContinue: 'Continuar',
+  whatsNewFull: 'Historial completo',
+  whatsNewOpen: 'Ver novedades',
+  tipsReplayTitle: 'Repetir consejos de apps',
+  tipsReplayDesc: 'Vuelve a mostrar el consejo de primera apertura la próxima vez que abras cada app.',
+  tipsReplayBtn: 'Restablecer consejos',
+  tipsReplayDone: 'Consejos de primera apertura restablecidos',
 
   /* Cloud Sync v2 (v2.1) — automatic backup + end-to-end encryption */
   autoBackup: 'Copia de seguridad automática',

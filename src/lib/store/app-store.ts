@@ -87,6 +87,12 @@ interface AppState {
   widgets: WidgetId[]
   /** v2.1 store update badges: appId → last version the user acknowledged */
   seenVersions: Record<string, string>
+  /** P10-W1 per-app first-open tips: appId → tip content id the user has seen */
+  tipsSeen: Record<string, string>
+  /** P10-W1 discoverability nudges: nudge ids already delivered to the shade */
+  nudgesSeen: Record<string, string>
+  /** P10-W1 last platform version whose "What's new" digest was acknowledged */
+  platformVersionSeen: string | null
 
   toggleFavorite: (id: string) => void
   isFavorite: (id: string) => boolean
@@ -117,6 +123,14 @@ interface AppState {
   setWidgets: (ids: WidgetId[]) => void
   /** v2.1: acknowledge an app's current version (clears its update badge) */
   markVersionSeen: (id: string, version: string) => void
+  /** P10-W1: acknowledge an app's first-open tip card */
+  markTipSeen: (appId: string, tipId: string) => void
+  /** P10-W1: replay tips — clears every ack so cards re-appear on next opens */
+  resetTips: () => void
+  /** P10-W1: mark a discoverability nudge as delivered (fires once ever) */
+  markNudgeSeen: (id: string) => void
+  /** P10-W1: acknowledge the platform "What's new" digest for a version */
+  setPlatformVersionSeen: (v: string) => void
 }
 
 /** v2 → v3: installed apps didn't exist — derive them from the old layout. */
@@ -181,6 +195,12 @@ export function migratePersistedState(persisted: unknown): Partial<AppState> {
       next.layout.push({ kind: 'app', id: 'help' } as HomeItem)
     }
   }
+  /* v7 (P10-W1): onboarding v2 acks. Defaults are safe (zustand merges
+   * missing keys from initial state) — backfill explicitly so the
+   * storage-audit migration matrix replays deterministically. */
+  next.tipsSeen = state.tipsSeen ?? {}
+  next.nudgesSeen = state.nudgesSeen ?? {}
+  next.platformVersionSeen = state.platformVersionSeen ?? null
   return next
 }
 
@@ -207,6 +227,9 @@ export const useAppStore = create<AppState>()(
       e2eEnabled: false,
       widgets: ['clock', 'weather', 'notes'],
       seenVersions: {},
+      tipsSeen: {},
+      nudgesSeen: {},
+      platformVersionSeen: null,
 
       toggleFavorite: (id) =>
         set((s) => ({
@@ -284,10 +307,15 @@ export const useAppStore = create<AppState>()(
       setWidgets: (ids) => set({ widgets: ids }),
       markVersionSeen: (id, version) =>
         set((s) => ({ seenVersions: { ...s.seenVersions, [id]: version } })),
+      markTipSeen: (appId, tipId) =>
+        set((s) => ({ tipsSeen: { ...s.tipsSeen, [appId]: tipId } })),
+      resetTips: () => set({ tipsSeen: {} }),
+      markNudgeSeen: (id) => set((s) => ({ nudgesSeen: { ...s.nudgesSeen, [id]: '1' } })),
+      setPlatformVersionSeen: (v) => set({ platformVersionSeen: v }),
     }),
     {
       name: 'toolhub-store',
-      version: 6,
+      version: 7,
       migrate: (persisted) => migratePersistedState(persisted) as AppState,
       partialize: (s) => {
         const { storeDeepLink: _drop, ...rest } = s
