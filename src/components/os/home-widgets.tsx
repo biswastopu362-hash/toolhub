@@ -570,7 +570,12 @@ export function WidgetStrip({ onOpenApp, onLight, glassActive = true }: WidgetSt
   if (widgets.length === 0) return null
 
   return (
-    <div className="mb-4 grid grid-cols-3 gap-2.5" role="group" aria-label={t('widgetGroup')}>
+    <div
+      data-coach="widgets"
+      className="mb-4 grid grid-cols-3 gap-2.5"
+      role="group"
+      aria-label={t('widgetGroup')}
+    >
       {widgets.map((id: WidgetId) => {
         switch (id) {
           case 'clock':

@@ -288,6 +288,21 @@ const en = {
   tipsReplayBtn: 'Reset tips',
   tipsReplayDone: 'First-open tips reset',
 
+  /* Coach marks (P10-W2) — first-time shell hints */
+  coachDockTitle: 'Your dock follows you',
+  coachDockBody: 'Five essentials stay pinned to the bottom on every home page — one tap, any page.',
+  coachSpotlightTitle: 'One search, all apps',
+  coachSpotlightBody: 'Tap the magnifier to launch apps, or type math like 12*8+4 and units like 5km to mi.',
+  coachLongpressTitle: 'Long-press for superpowers',
+  coachLongpressBody: 'Press and hold any icon for quick actions — favorites, app info, edit home, uninstall.',
+  coachWidgetsTitle: 'Widgets live here',
+  coachWidgetsBody: 'Clock, weather and more sit above your apps. Reorder or swap them from Settings.',
+  coachFoldersTitle: 'Tidy with folders',
+  coachFoldersBody: 'Drop one app on another to make a folder. They open in place and keep your grid clean.',
+  coachSkipAll: 'Dismiss all hints',
+  coachResetBtn: 'Reset hints',
+  coachResetDone: 'Coach hints reset',
+
   /* Cloud Sync v2 (v2.1) — automatic backup + end-to-end encryption */
   autoBackup: 'Automatic backup',
   autoBackupDesc: 'Pushes changed data to the cloud a few seconds after you edit. Runs while you are signed in.',
@@ -748,6 +763,21 @@ const bn: Record<TKey, string> = {
   tipsReplayBtn: 'টিপ রিসেট করুন',
   tipsReplayDone: 'প্রথম-বারের টিপ রিসেট হয়েছে',
 
+  /* Coach marks (P10-W2) */
+  coachDockTitle: 'আপনার ডক সবসময় সাথে',
+  coachDockBody: 'পাঁচটি প্রয়োজনীয় অ্যাপ প্রতিটি হোম পেজের নিচে পিন করা থাকে — যেকোনো পেজ থেকে এক ট্যাপে।',
+  coachSpotlightTitle: 'এক সার্চে সব অ্যাপ',
+  coachSpotlightBody: 'ম্যাগনিফায়ারে চাপ দিয়ে অ্যাপ খুলুন, বা 12*8+4 এর মতো গণিত আর 5km to mi এর মতো ইউনিট লিখুন।',
+  coachLongpressTitle: 'লং-প্রেসে অসাধারণ ফিচার',
+  coachLongpressBody: 'যেকোনো আইকনে চেপে ধরুন — কুইক অ্যাকশন, প্রিয়তালিকা, অ্যাপ তথ্য, হোম এডিট, আনইনস্টল।',
+  coachWidgetsTitle: 'উইজেট এখানেই থাকে',
+  coachWidgetsBody: 'ঘড়ি, আবহাওয়া আরও অনেক কিছু অ্যাপের উপরে থাকে। Settings থেকে সাজান বা বদলান।',
+  coachFoldersTitle: 'ফোল্ডারে গুছিয়ে নিন',
+  coachFoldersBody: 'এক অ্যাপকে আরেক অ্যাপের উপর ফেলে ফোল্ডার বানান। এগুলো জায়গায় খোলে আর গ্রিড পরিষ্কার রাখে।',
+  coachSkipAll: 'সব হিন্ট বন্ধ করুন',
+  coachResetBtn: 'হিন্ট রিসেট করুন',
+  coachResetDone: 'কোচ হিন্ট রিসেট হয়েছে',
+
   /* Cloud Sync v2 (v2.1) */
   autoBackup: 'অটোমেটিক ব্যাকআপ',
   autoBackupDesc: 'আপনি এডিট করার কয়েক সেকেন্ড পরে বদলানো ডেটা ক্লাউডে পাঠানো হয়। সাইন-ইন থাকলে চলে।',
@@ -1194,6 +1224,21 @@ const hi: Record<TKey, string> = {
   tipsReplayBtn: 'टिप रीसेट करें',
   tipsReplayDone: 'पहली-बार वाले टिप रीसेट हो गए',
 
+  /* Coach marks (P10-W2) */
+  coachDockTitle: 'आपका डॉक हमेशा साथ',
+  coachDockBody: 'पाँच ज़रूरी ऐप्स हर होम पेज के नीचे पिन रहते हैं — किसी भी पेज से एक टैप।',
+  coachSpotlightTitle: 'एक सर्च, सब ऐप्स',
+  coachSpotlightBody: 'मैग्नीफायर पर टैप करके ऐप्स खोलें, या 12*8+4 जैसा गणित और 5km to mi जैसे यूनिट टाइप करें।',
+  coachLongpressTitle: 'लॉन्ग-प्रेस से खासियतें',
+  coachLongpressBody: 'किसी भी आइकन को दबाकर रखें — क्विक एक्शन, पसंदीदा, ऐप जानकारी, होम संपादन, अनइंस्टॉल।',
+  coachWidgetsTitle: 'विजेट यहाँ रहते हैं',
+  coachWidgetsBody: 'घड़ी, मौसम और बहुत कुछ ऐप्स के ऊपर रहता है। Settings से क्रम बदलें या बदलाव करें।',
+  coachFoldersTitle: 'फ़ोल्डर से व्यवस्थित करें',
+  coachFoldersBody: 'एक ऐप को दूसरे पर छोड़कर फ़ोल्डर बनाएँ। वे वहीं खुलते हैं और ग्रिड साफ़ रखते हैं।',
+  coachSkipAll: 'सभी संकेत हटाएँ',
+  coachResetBtn: 'संकेत रीसेट करें',
+  coachResetDone: 'कोच संकेत रीसेट हो गए',
+
   /* Cloud Sync v2 (v2.1) — automatic backup + end-to-end encryption */
   autoBackup: 'ऑटोमैटिक बैकअप',
   autoBackupDesc: 'बदलाव के कुछ सेकंड बाद बदला डेटा क्लाउड पर पहुँच जाता है। साइन इन रहने तक चलता है।',
@@ -1639,6 +1684,21 @@ const es: Record<TKey, string> = {
   tipsReplayDesc: 'Vuelve a mostrar el consejo de primera apertura la próxima vez que abras cada app.',
   tipsReplayBtn: 'Restablecer consejos',
   tipsReplayDone: 'Consejos de primera apertura restablecidos',
+
+  /* Coach marks (P10-W2) */
+  coachDockTitle: 'Tu dock te acompaña',
+  coachDockBody: 'Cinco esenciales quedan fijos abajo en cada página de inicio — un toque, en cualquier página.',
+  coachSpotlightTitle: 'Una búsqueda, todas las apps',
+  coachSpotlightBody: 'Toca la lupa para abrir apps, o escribe cálculos como 12*8+4 y unidades como 5km to mi.',
+  coachLongpressTitle: 'Mantén pulsado para más',
+  coachLongpressBody: 'Mantén pulsado cualquier icono para acciones rápidas — favoritos, información, editar inicio, desinstalar.',
+  coachWidgetsTitle: 'Aquí viven los widgets',
+  coachWidgetsBody: 'Reloj, clima y más viven sobre tus apps. Reordénalos o cámbialos desde Ajustes.',
+  coachFoldersTitle: 'Ordena con carpetas',
+  coachFoldersBody: 'Suelta una app sobre otra para crear una carpeta. Se abren en el sitio y mantienen la cuadrícula limpia.',
+  coachSkipAll: 'Descartar todas las pistas',
+  coachResetBtn: 'Restablecer pistas',
+  coachResetDone: 'Pistas del sistema restablecidas',
 
   /* Cloud Sync v2 (v2.1) — automatic backup + end-to-end encryption */
   autoBackup: 'Copia de seguridad automática',

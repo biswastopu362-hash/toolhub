@@ -601,17 +601,30 @@ export default function SettingsTool() {
           </div>
         </div>
         <Separator />
-        <Button
-          variant="outline"
-          className="h-11 gap-2"
-          onClick={() => {
-            useAppStore.getState().resetTips()
-            toast({ title: t('tipsReplayDone') })
-          }}
-        >
-          <RotateCcw className="size-4" aria-hidden="true" />
-          {t('tipsReplayBtn')}
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            variant="outline"
+            className="h-11 flex-1 gap-2"
+            onClick={() => {
+              useAppStore.getState().resetTips()
+              toast({ title: t('tipsReplayDone') })
+            }}
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            {t('tipsReplayBtn')}
+          </Button>
+          <Button
+            variant="outline"
+            className="h-11 flex-1 gap-2"
+            onClick={() => {
+              useAppStore.getState().resetCoaches()
+              toast({ title: t('coachResetDone') })
+            }}
+          >
+            <RotateCcw className="size-4" aria-hidden="true" />
+            {t('coachResetBtn')}
+          </Button>
+        </div>
       </Card>
 
       {/* ---------------- P9-W8: Software update ---------------- */}

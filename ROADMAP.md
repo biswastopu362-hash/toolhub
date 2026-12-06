@@ -248,7 +248,7 @@ Cadence: 10 phases × 10 waves (1 wave = 1 day). The daily ritual never changes:
 ### Phase 10 — v2.4 · "Delight" (user-friendly wave)
 
 - [x] **P10-W1** Onboarding v2: per-app first-open tips, "what's new since v2.2" digest, discoverability nudges
-- [ ] **P10-W2** Coach marks + tooltips: long-press menus, folders, widgets, dock, Spotlight — first-time hints everywhere
+- [x] **P10-W2** Coach marks + tooltips: long-press menus, folders, widgets, dock, Spotlight — first-time hints everywhere
 - [ ] **P10-W3** Empty states v2: illustrated premium empty states + one-tap sample data for every app
 - [ ] **P10-W4** Micro-interactions: haptics (vibrate patterns), optional UI sounds, springy sheet/menu transitions
 - [ ] **P10-W5** Accessibility I: contrast AA sweep, focus-ring consistency, screen-reader labels for every interactive element

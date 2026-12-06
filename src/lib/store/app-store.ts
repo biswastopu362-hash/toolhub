@@ -93,6 +93,8 @@ interface AppState {
   nudgesSeen: Record<string, string>
   /** P10-W1 last platform version whose "What's new" digest was acknowledged */
   platformVersionSeen: string | null
+  /** P10-W2 coach marks: hint ids the user has seen (shown once ever) */
+  coachSeen: Record<string, string>
 
   toggleFavorite: (id: string) => void
   isFavorite: (id: string) => boolean
@@ -131,6 +133,10 @@ interface AppState {
   markNudgeSeen: (id: string) => void
   /** P10-W1: acknowledge the platform "What's new" digest for a version */
   setPlatformVersionSeen: (v: string) => void
+  /** P10-W2: acknowledge a coach-mark hint */
+  markCoachSeen: (id: string) => void
+  /** P10-W2: replay coach marks — clears every ack */
+  resetCoaches: () => void
 }
 
 /** v2 → v3: installed apps didn't exist — derive them from the old layout. */
@@ -201,6 +207,8 @@ export function migratePersistedState(persisted: unknown): Partial<AppState> {
   next.tipsSeen = state.tipsSeen ?? {}
   next.nudgesSeen = state.nudgesSeen ?? {}
   next.platformVersionSeen = state.platformVersionSeen ?? null
+  /* v8 (P10-W2): coach-mark acks ride the same explicit-backfill pattern. */
+  next.coachSeen = state.coachSeen ?? {}
   return next
 }
 
@@ -230,6 +238,7 @@ export const useAppStore = create<AppState>()(
       tipsSeen: {},
       nudgesSeen: {},
       platformVersionSeen: null,
+      coachSeen: {},
 
       toggleFavorite: (id) =>
         set((s) => ({
@@ -312,10 +321,12 @@ export const useAppStore = create<AppState>()(
       resetTips: () => set({ tipsSeen: {} }),
       markNudgeSeen: (id) => set((s) => ({ nudgesSeen: { ...s.nudgesSeen, [id]: '1' } })),
       setPlatformVersionSeen: (v) => set({ platformVersionSeen: v }),
+      markCoachSeen: (id) => set((s) => ({ coachSeen: { ...s.coachSeen, [id]: '1' } })),
+      resetCoaches: () => set({ coachSeen: {} }),
     }),
     {
       name: 'toolhub-store',
-      version: 7,
+      version: 8,
       migrate: (persisted) => migratePersistedState(persisted) as AppState,
       partialize: (s) => {
         const { storeDeepLink: _drop, ...rest } = s

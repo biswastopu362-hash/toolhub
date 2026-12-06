@@ -47,6 +47,7 @@ import Onboarding from '@/components/os/onboarding'
 import { LaunchCelebration } from '@/components/os/launch-celebration'
 import { AppTipOverlay } from '@/components/os/app-tip-overlay'
 import { WhatsNewDigest, DiscoverabilityNudges } from '@/components/os/onboarding-v2'
+import { CoachMarks } from '@/components/os/coach-marks'
 import { AutoSync } from '@/components/os/auto-sync'
 import { recordAppOpen } from '@/lib/telemetry'
 import { setActiveCrashApp } from '@/lib/crash-telemetry'
@@ -588,6 +589,9 @@ function OsShell() {
         <WhatsNewDigest />
         <DiscoverabilityNudges />
 
+        {/* P10-W2 — first-time coach marks for dock/Spotlight/long-press/folders/widgets */}
+        <CoachMarks />
+
         {/* v2.1 automatic cloud backup watcher (no UI; gated by session + setting) */}
         <AutoSync />
 
@@ -880,6 +884,7 @@ function HomeScreen({
             key={i}
             onClick={() => scrollToPage(i)}
             aria-label={osT('pageN', { n: i + 1 })}
+            title={osT('pageN', { n: i + 1 })}
             aria-current={activePage === i}
             className={cn(
               'rounded-full p-1.5 focus-visible:outline-none focus-visible:ring-2',
@@ -905,6 +910,7 @@ function HomeScreen({
       {/* Dock */}
       <div className="absolute inset-x-0 bottom-0 z-20 select-none pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div
+          data-coach="dock"
           className={cn(
             /* lg on phones: page content slides under the dock on every
                scroll frame, so this blur re-renders per-frame — the alpha
@@ -923,6 +929,7 @@ function HomeScreen({
                 transition={{ type: 'spring', stiffness: 500, damping: 24 }}
                 onClick={(e) => onOpenApp(t.id, e.currentTarget)}
                 aria-label={`Open ${t.name}`}
+                title={`Open ${t.name}`}
                 className="w-12 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:w-[56px] md:w-[62px]"
               >
                 <IconTile tool={t} />
@@ -1137,6 +1144,10 @@ const HomeItemView = memo(function HomeItemView({
       layout={editing ? true : undefined}
       data-item-id={item.id}
       data-item-index={index}
+      /* P10-W2: coach-mark targets — the first two home tiles stand in for
+         the long-press menu and folder gestures (only app tiles qualify). */
+      {...(item.kind === 'app' && index === 0 ? { 'data-coach': 'longpress' } : {})}
+      {...(item.kind === 'app' && index === 1 ? { 'data-coach': 'folders' } : {})}
       /* Opacity-only entrance: the previous scale-spring ran ~40 concurrent
          JS springs on mount (hydration burst). A plain fade reads the same
          and costs a fraction of the main-thread time. */
@@ -1590,6 +1601,8 @@ function StatusBar({
             <button
               onClick={onOpenSearch}
               aria-label={tSearch}
+              title={tSearch}
+              data-coach="spotlight"
               className={cn(
                 '-m-2 rounded-full p-3 transition-colors active:scale-90',
                 onLight ? 'hover:bg-zinc-900/10' : 'hover:bg-white/15'

@@ -2828,3 +2828,28 @@ Quality gates: bunx tsc --noEmit → 0 errors · bun run lint → 0 errors (one 
 Stage Summary:
 - P10-W1 closed: the OS now greets returning users with a real release digest, teaches each app's first open with grounded tips, and quietly surfaces undiscovered apps/features through the existing shade — all state riding the v7 store so backup/restore covers it with no new keys. Roadmap line checked.
 - Next: P10-W2 — Coach marks + tooltips (long-press menus, folders, widgets, dock, Spotlight).
+
+## P10-W2 — Coach marks + tooltips (2026-12-06, v2.4 wave)
+
+What shipped:
+- **Coach-mark registry** (`src/lib/coach-marks.ts`): five first-time shell hints targeting real launcher elements via `data-coach` attributes — dock (pinned essentials), Spotlight (status-bar search), longpress (first home tile → quick actions), widgets (page-1 strip, only when widgets are enabled), folders (second tile, only for grids with ≥10 apps and zero folders). Registry order = teaching order; precondition-failing marks are silently skipped (never shown, never acked) so the queue always drains. Titles/bodies are i18n keys — coach marks are OS chrome, shipped in all four locales (en/bn/hi/es).
+- **Coach-mark overlay** (`src/components/os/coach-marks.tsx`): a spotlight ring (pulsing white ring, pointer-events-none) around the target plus a positioned tooltip card (below when it fits, flipped above near the viewport bottom, x-clamped to margins). The scrim is FOUR rects around the target — the hole is genuinely click-through, so tapping the dock icon or search button inside the ring performs the real action and the route-change listener acks + closes. Deliberately NO backdrop-blur (transient scrim must not take the phone's single glass slot). One mark per session at most; watcher starts at 9s, polls 2s, and gates on: first-run tour flag exists + digest acked + home route — so onboarding → digest → coach marks never stack. Closes itself on route change, any scroll, or Escape (a misaligned hole is worse than no hint). "Got it" acks one; "Dismiss all hints" acks the whole queue.
+- **Targets wired**: dock container + status-bar search button + first two app tiles (index 0/1, app-kind only) in page.tsx; widget strip root in home-widgets.tsx.
+- **Tooltips**: native `title` attributes extended to every shell control — search button (was missing), all five dock buttons, page dots ("Go to page N") — matching the existing bell/palette pattern; a11y labels already in place.
+- **Store**: `toolhub-store` persist version 7 → 8; new `coachSeen` field + `markCoachSeen` / `resetCoaches` with explicit v8 migration backfill (audit-matrix safe, no new localStorage keys — backup/restore covers it).
+- **Settings**: "Reset hints" button added beside "Reset tips" (toast confirmation) so users can replay the tour.
+
+E2E drill (agent-browser, real flows):
+- **Sequencing**: onboarding flag missing → D85 tour shows, coach never fires (checked at 4s AND 14s — never premature); digest unacked → digest owns the spotlight, coach waits; both acked → dock mark appears ~10s post-boot.
+- **Click-through hole**: tapping the real Store button inside the ring opened the Store app (#/app/store) AND acked the mark via the route-change listener; tapping the folders-hint tile opened Notes and acked. Tapping the scrim dismisses + acks.
+- **Queue order across boots**: dock → Spotlight → longpress (ring on tile index 0, aria-label verified) → widgets (card below strip) → folders (required seeding a 3rd app — with 8 home apps the folders mark was silently skipped and the queue drained, confirmed by empty boot).
+- **"Dismiss all hints"**: filled coachSeen with all 5 ids and closed.
+- **Geometry**: ring rect matches target (44×44 search btn at 300,6; dock 410px wide centered at 1280); card flipped above the dock at 1280 (top 526 < dock top 694), below the search/strip targets at 360; 0px overflow at 360/390/1280 with the coach open.
+- **Tooltips**: dock buttons, search, page dots and bell all expose title attributes in the DOM.
+- Console clean; screenshots: /tmp/coach-dock-1280.png, /tmp/coach-folders-360.png.
+
+Quality gates: bunx tsc --noEmit → 0 errors · bun run lint → 0 errors.
+
+Stage Summary:
+- P10-W2 closed: the launcher now teaches its own gestures in place — five once-ever hints pointed at the real dock, search, tiles, widgets and grid, sequenced behind onboarding and the digest, with click-through rings that let users act instead of just read. Shell controls gained hover tooltips for desktop. Roadmap line checked.
+- Next: P10-W3 — Empty states v2 (illustrated premium empty states + one-tap sample data for every app).
